@@ -1,4 +1,4 @@
-# 🧬 Clinical RAG Platform — Biomedical Guideline Q&A Engine
+# 🧬 Clinical RAG Platform — Biomedical Evidence & Q&A Engine
 
 [![CI Pipeline](https://github.com/palomabasfer/clinical-rag-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/palomabasfer/clinical-rag-platform/actions)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
@@ -12,15 +12,16 @@ An enterprise, paper-grade Retrieval-Augmented Generation (RAG) platform designe
 
 ```mermaid
 flowchart TD
-    A[Clinical User / Practitioner Query] --> B[Hybrid Search Engine]
-    B -->|Dense Vector Embedding| C[BAAI/BGE-M3 Dense Retriever]
-    B -->|Sparse Term Match| D[BM25 Lexical Retriever]
-    C -->|Top-10 Candidates| E[Reciprocal Rank Fusion RRF]
-    D -->|Top-10 Candidates| E
-    E -->|Fused Rank List| F[FlashRank Cross-Encoder Reranker]
-    F -->|Top-3 Contexts| G[LLM Clinical Synthesizer]
-    G --> H[RAGAS Evaluation Framework]
-    H --> I[Streamlit Clinical Dashboard UI]
+    A[Clinical Practitioner Query] --> B[HyDE Multi-Query Expander]
+    B --> C[Hybrid Search Engine]
+    C -->|Dense Vector Embedding| D[BAAI/BGE-M3 PyTorch Dense Retriever]
+    C -->|Sublinear Sparse Term Match| E[BM25 Lexical Retriever]
+    D -->|Top-10 Candidates| F[Reciprocal Rank Fusion RRF]
+    E -->|Top-10 Candidates| F
+    F -->|Fused Rank List| G[FlashRank Cross-Encoder Neural Reranker]
+    G -->|Top-3 Contexts| H[LLM Clinical Synthesizer]
+    H --> I[RAGAS Faithfulness & Relevance Evaluator]
+    I --> J[Streamlit Clinical Dashboard UI]
 ```
 
 ---
@@ -44,7 +45,7 @@ flowchart TD
 
 ---
 
-## 🛠️ Installation & Usage
+## 🛠️ Quickstart
 
 ```bash
 git clone https://github.com/palomabasfer/clinical-rag-platform.git
@@ -52,11 +53,6 @@ cd clinical-rag-platform
 make install
 make test
 make run-api
-```
-
-Run Streamlit Dashboard:
-```bash
-make run-dashboard
 ```
 
 ---
