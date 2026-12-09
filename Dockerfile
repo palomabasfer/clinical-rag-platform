@@ -1,11 +1,10 @@
-FROM python:3.10-slim
-
+FROM python:3.12-slim
 WORKDIR /app
-
-COPY pyproject.toml .
-RUN pip install --no-cache-dir .
-
-COPY . .
-
-EXPOSE 8001
-CMD ["uvicorn", "src.api.routes:app", "--host", "0.0.0.0", "--port", "8001"]
+COPY pyproject.toml README.md LICENSE ./
+COPY src ./src
+COPY configs ./configs
+RUN pip install --no-cache-dir -e ".[neural,app]"
+# Data, embeddings and the pair-score cache are not baked in: mount them or run `make benchmark`.
+VOLUME ["/app/data", "/app/results"]
+EXPOSE 8000
+CMD ["python", "-m", "clinical_rag.app", "--host", "0.0.0.0"]

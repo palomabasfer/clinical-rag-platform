@@ -1,19 +1,32 @@
-.PHONY: install lint test run-api run-dashboard docker-build
+PY ?= python
+export PYTHONPATH := src
+
+.PHONY: install data benchmark report app test lint smoke clean
 
 install:
-	pip install -e .
+	$(PY) -m pip install -e ".[neural,app,dev]"
 
-lint:
-	python3 -m ruff check src tests || true
+data:  ## download NFCorpus (2.4 MB, checksum-verified)
+	$(PY) -c "from clinical_rag.data import download_nfcorpus; download_nfcorpus('data/raw')"
+
+benchmark:  ## embeds the corpus with two models and reranks; resumable, about 40 minutes on a laptop CPU
+	$(PY) scripts/run_benchmark.py
+
+report:  ## tables, figures and the README results block
+	$(PY) scripts/make_report.py
+
+app:
+	$(PY) -m clinical_rag.app
 
 test:
-	pytest tests/ --cov=src
+	$(PY) -m pytest -q
 
-run-api:
-	uvicorn src.api.routes:app --reload --port 8001
+lint:
+	ruff check src tests scripts
+	ruff format --check src tests scripts
 
-run-dashboard:
-	streamlit run dashboards/streamlit_app.py
+smoke:  ## whole pipeline on a toy corpus with stand-in models: no downloads, no PyTorch
+	$(PY) scripts/smoke.py
 
-docker-build:
-	docker build -t clinical-rag-platform:latest .
+clean:
+	rm -rf results/smoke .pytest_cache .ruff_cache

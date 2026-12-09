@@ -4,26 +4,40 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clinical-rag-platform"
-version = "1.0.0"
-description = "Production Biomedical Clinical Guideline RAG Platform"
-authors = [{ name = "Paloma Bas Fernández", email = "palomabasfer@gmail.com" }]
+version = "2.0.0"
+description = "Biomedical retrieval, reranking and evidence-cited answers, evaluated on NFCorpus"
+authors = [{ name = "Paloma Bas Fernández" }]
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = [
-    "numpy>=1.21.0",
-    "fastapi>=0.95.0",
-    "uvicorn>=0.20.0",
-    "pydantic>=2.0.0",
-    "pyyaml>=6.0",
-    "pytest>=7.0.0",
-    "streamlit>=1.20.0"
+    "numpy>=1.24,<2",
+    "scipy>=1.10",
+    "pyyaml>=6",
+    "matplotlib>=3.7",
 ]
+
+[project.optional-dependencies]
+# Bi-encoders and the cross-encoder reranker.
+neural = ["sentence-transformers>=3,<4", "transformers>=4.40,<5"]
+app = ["fastapi>=0.110", "uvicorn>=0.27"]
+dev = ["fastapi>=0.110", "uvicorn>=0.27", "httpx>=0.25", "pytest>=7", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+clinical_rag = ["app/static/*"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905", "UP007", "UP045"]
 
 [tool.pytest.ini_options]
-minversion = "6.0"
 addopts = "-ra -q"
 testpaths = ["tests"]
+pythonpath = ["src"]

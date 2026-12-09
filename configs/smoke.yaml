@@ -1,0 +1,8 @@
+# Fast end-to-end check on a toy corpus with a keyword-overlap scorer. The numbers mean nothing.
+results_dir: results/smoke
+data_dir: data/smoke
+rerank_depths: [10, 20]
+main_depth: 20
+depth: 40
+n_bootstrap: 100
+latency_queries: 4
