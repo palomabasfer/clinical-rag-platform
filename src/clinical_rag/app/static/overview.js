@@ -91,7 +91,7 @@ function depthSection(r) {
   const best = r.models[r.models.length - 1];
   const depths = [0, ...Object.keys(r.summary).filter((k) => k.startsWith("rerank_hybrid_")).map((k) => +k.split("_d")[1]).sort((a, b) => a - b)];
   const make = (id, name, color, first, src) => ({ id, name, color, points: depths.map((d) => ({ x: d, y: d === 0 ? r.summary[first].ndcg.mean : (r.summary[`rerank_${src}_d${d}`] || r.summary[first]).ndcg.mean })) });
-  const series = [make("bm25", "BM25 candidates", "#f5a524", "bm25", "bm25"), make("dense", "Dense candidates", "#7aa2ff", best, best), make("hybrid", "Hybrid candidates", "#34d399", `hybrid_${best}`, `hybrid_${best}`)];
+  const series = [make("bm25", "BM25 candidates", cssVar("--s1"), "bm25", "bm25"), make("dense", "Dense candidates", cssVar("--s2"), best, best), make("hybrid", "Hybrid candidates", cssVar("--s3"), `hybrid_${best}`, `hybrid_${best}`)];
   const ys = series.flatMap((s) => s.points.map((p) => p.y)), lo = Math.floor((Math.min(...ys) - 0.01) * 50) / 50, hi = Math.ceil((Math.max(...ys) + 0.01) * 50) / 50;
   const host = h("div");
   lineChart(host, { series, marker: true, height: 320, label: "nDCG@10 against rerank depth",
